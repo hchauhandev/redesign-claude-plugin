@@ -90,7 +90,7 @@ Only one person should run the loop on a given module at a time, since every dro
 
 ```json
 {
-  "baseUrl": "https://localhost:44340",
+  "baseUrl": "https://127.0.0.1:44340",
   "loginPath": "/Identity/Account/Login",
   "fpu": { "userName": "", "password": "" },
   "district": { "userName": "", "password": "", "note": "optional district-level user" }

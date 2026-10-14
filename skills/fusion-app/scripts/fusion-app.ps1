@@ -6,6 +6,7 @@ so the tester can compare a screen before and after on the same data.
 
 Commands:
   setup    create the redesign worktree, copy local appsettings into it, write app.json
+  sync     bring the worktree level with origin (appsettings-safe rebase), then re-copy local appsettings
   build    build the web app (and the APIs with -All) into the run folder
   start    start the APIs that are not already listening, then both web instances
   restart  stop the web instances, rebuild the web app, start them again
@@ -15,7 +16,7 @@ Commands:
 #>
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidateSet('setup', 'build', 'start', 'restart', 'stop', 'status', 'logs')]
+    [ValidateSet('setup', 'sync', 'build', 'start', 'restart', 'stop', 'status', 'logs')]
     [string]$Command,
     [string]$Repo = (Get-Location).Path,
     [switch]$All,
@@ -157,6 +158,18 @@ switch ($Command) {
             Copy-Item (Join-Path $Repo $f) (Join-Path $cfg.worktree $f) -Force
         }
         Write-Host "worktree $($cfg.worktree) on $(& git -C $cfg.worktree branch --show-current); local appsettings copied (never stage them)"
+    }
+    'sync' {
+        $cfg = Get-Config
+        $wt = $cfg.worktree
+        foreach ($f in $cfg.appsettingsToCopy) { & git -C $wt checkout -- $f }
+        $dirty = & git -C $wt status --porcelain
+        if ($dirty) { throw "worktree has uncommitted changes; commit or discard them before sync:`n$($dirty -join "`n")" }
+        & git -C $wt fetch -q origin
+        & git -C $wt rebase "origin/$($cfg.branch)"
+        if ($LASTEXITCODE -ne 0) { throw 'rebase stopped on a conflict; resolve it in the worktree (git -C <worktree> status), then run sync again' }
+        foreach ($f in $cfg.appsettingsToCopy) { Copy-Item (Join-Path $Repo $f) (Join-Path $wt $f) -Force }
+        Write-Host "worktree level with origin/$($cfg.branch) at $(& git -C $wt log --oneline -1); local appsettings re-copied"
     }
     'build' {
         $cfg = Get-Config

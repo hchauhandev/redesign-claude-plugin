@@ -61,7 +61,7 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
 1. Environment
    - `fusion-app setup` then `build -All` then `start` (see the fusion-app skill); `status` must show every service up.
    - Check `test-account.json` has the `fpu` user filled; if not, ask the developer to fill it and stop.
-   - Sign in once to https://localhost:44340 in the browser to prove the account works.
+   - Sign in once to https://127.0.0.1:44340 in the browser to prove the account works.
 2. Figma
    - Run the figma-capture skill for the module (skip frames already cached).
    - Also list frames in other sections that cover screens the module lacks (Components - Global, other modules' Documents, Comments, History, Tasks frames).
@@ -81,7 +81,7 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
 For each drop whose status is not `pushed` or `skipped`, in plan order:
 
 1. Implement
-   - Set status `building`. Restate the drop in two sentences.
+   - Set status `building`. Run `fusion-app sync` so the drop starts from the latest branch. Restate the drop in two sentences.
    - Implement in the worktree following design-rules.md and implementation-patterns.md. Reuse before creating; a new shared control goes in `RazorCommonControls/V2` and gets a `/dev/components` gallery entry.
 2. Build and self-check
    - `fusion-app restart` (rebuilds the web app and restarts both instances). Fix every build error and every warning the drop introduced, then restart again.
@@ -98,7 +98,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild); if it needs the developer (password, VPN, database), stop the loop and ask.
 5. Commit and push
    - In the worktree: stage the drop's code files by name, run `git diff --cached --name-only` and confirm nothing forbidden is staged, commit with the drop message.
-   - `git fetch`; rebase onto `origin/909-ui-redesign` if it moved; `fusion-app restart` and a quick render check if the rebase brought changes into files of this drop; push.
+   - `fusion-app sync` (appsettings-safe fetch and rebase onto `origin/909-ui-redesign`); if it brought changes into files of this drop, `fusion-app restart` and a quick render check; then `git -C <worktree> push origin 909-ui-redesign`.
    - Set status `pushed` with the commit hash and report path. Post one line in the conversation: drop, commit, rounds.
 
 Keep the plan's Status table current at every status change; it is how the loop resumes after an interruption or a context reset.
@@ -107,7 +107,7 @@ Keep the plan's Status table current at every status change; it is how the loop 
 
 After the last drop:
 1. Run the tester once more over every screen of the module (a whole-module round: all parity and visual items of all drops).
-2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://localhost:44341), the redesigned screenshot (https://localhost:44340) and the Figma frame side by side, with the verdict; the accepted deviations; the screens built without a frame and the design source used; the skipped screens with the reason; every commit.
+2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:44341), the redesigned screenshot (https://127.0.0.1:44340) and the Figma frame side by side, with the verdict; the accepted deviations; the screens built without a frame and the design source used; the skipped screens with the reason; every commit.
 3. Confirm the worktree branch is level with `origin/909-ui-redesign`.
 4. Report to the developer in a few lines: what was done, where the audit is, anything blocked.
 
