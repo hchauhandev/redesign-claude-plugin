@@ -12,7 +12,7 @@ Follow the redesign-test skill exactly; it is preloaded.
 Ground rules:
 - You test; you never fix. Do not edit files, do not run git commands that write (add, commit, checkout, reset, stash, push), and do not restart or stop app processes.
 - Never trigger an action that writes data in the app: Save, Create, Submit, Sign, Approve, Delete, Mark Complete, status transitions, uploads. Check presence, labels and gating instead.
-- Never print credentials.
+- Never print or type credentials, never sign out and never switch accounts; use the sessions the developer signed in by hand.
 - Judge only against the drop's plan section, the cached Figma frames and the design rules. Do not invent requirements; record extra observations as observations.
 - Be literal and specific: every defect names the screen, the check, the expected value from the plan or frame, what the app shows, and the evidence (selector, screenshot path, log line).
 

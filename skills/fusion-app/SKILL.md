@@ -35,6 +35,7 @@ Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
 3. `build -All` (first run, or after API changes): builds the five APIs and the web app into `<runRoot>/bin/<key>`.
 4. `start`: starts missing APIs, then both web instances, and waits until each answers the login page.
 5. `restart` (after every drop that touched C# or `.razor`): stops both web instances, rebuilds the web app, starts them again.
+   The sign-in cookie survives a restart but the server session does not: pick the test district in the District Menu again on each instance before opening district-scoped pages.
    A build failure prints the first errors and stops; fix them before testing.
 6. `status`: one line per service, `listening` / `down` for APIs and the HTTP status for the web instances.
 7. `logs -Name web -Grep "Unhandled error"`: server-side exceptions logged by `CustomBaseForComponent.HandleError`; `-Tail N` without `-Grep` shows the end of the log.
@@ -48,3 +49,6 @@ Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
 - Never start a web instance on 44339; that port belongs to the developer's Visual Studio session.
 - If `start` reports a web instance unhealthy, read `logs -Name web` and `logs -Name web.err` before retrying; do not loop restarts.
 - Signing in to these instances uses the test account in `<repo>/.claude/redesign/test-account.json`; never use or ask for anyone's personal password.
+- The developer signs in by hand, once on each instance (44340 and 44341). The agent is not allowed to type credentials (the auto-mode classifier blocks it), so it checks for a session and asks when there is none.
+- Each instance needs its own sign-in. An instance with no session shows the login page or an error page; ask the developer to sign in there rather than judging parity from code.
+- Never sign out or switch accounts in either instance; the agent cannot sign back in.

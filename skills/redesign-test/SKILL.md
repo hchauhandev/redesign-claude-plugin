@@ -44,12 +44,12 @@ Verdict: FAIL if any blocker or major; otherwise PASS (minors listed for the pol
 
 1. `fusion-app status` (see the fusion-app skill): APIs listening, both web instances answer.
    If an instance is down, report a blocker "environment" and stop; do not restart it yourself.
-2. Sign in to the redesigned instance (https://127.0.0.1:44340) and, for comparisons, the classic instance (https://127.0.0.1:44341) with the test account from `<repo>/.claude/redesign/test-account.json`.
+2. Use the developer's existing sessions on the redesigned instance (https://127.0.0.1:44340) and, for comparisons, the classic instance (https://127.0.0.1:44341); the developer signs in to each by hand with the test account from `<repo>/.claude/redesign/test-account.json`.
    - Use Claude in Chrome on `https://127.0.0.1:<port>`, never `localhost`: the in-app Browser pane refuses local HTTPS, and Chrome shares cookies across ports of the same host, so signing in on `localhost` would sign the developer out of their own `localhost:44339` session.
-   - Fill the login fields and submit through `javascript_tool` (set `value` on `Input.Email` and `Input.Password`, dispatch `input`, then submit the form); synthetic events are more reliable than typing.
-   - District-scoped pages use the district chosen in the District Menu: click the plan's test district there (by link text through `javascript_tool`) after signing in, on each instance.
+   - Never type credentials, sign out or switch accounts; you cannot sign back in, and the loop would stop for every later drop.
+   - District-scoped pages use the district chosen in the District Menu, and a restart loses it: click the plan's test district there (by link text through `javascript_tool`) on each instance before opening those pages.
    - Never print the credentials in your output.
-   - If sign-in fails (wrong password, MFA, lockout), report a blocker "environment: sign-in" and stop.
+   - If an instance shows the login page or an error page instead of a session, report a blocker "environment: sign-in <port>" and stop.
 3. For each screen in the drop: open its route with the plan's test data, then wait until the Blazor circuit has painted (no "Please wait while page is loading", the H1 present, `document.readyState === 'complete'`, and the main component's content present). Ignore the Zendesk `iframe#launcher`.
    Keep the browser view visible: a hidden pane throttles timers and stalls Blazor.
 4. Health per screen:

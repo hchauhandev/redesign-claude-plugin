@@ -61,7 +61,8 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
 1. Environment
    - `fusion-app setup` then `build -All` then `start` (see the fusion-app skill); `status` must show every service up.
    - Check `test-account.json` has the `fpu` user filled; if not, ask the developer to fill it and stop.
-   - Sign in once to https://127.0.0.1:44340 in the browser to prove the account works.
+   - Ask the developer to sign in by hand with the test account on both https://127.0.0.1:44340 and https://127.0.0.1:44341; the agent cannot type credentials.
+   - Prove both sessions: each instance opens a module page (not the login or error page), then pick the plan's test district in the District Menu on each.
 2. Figma
    - Run the figma-capture skill for the module (skip frames already cached).
    - Also list frames in other sections that cover screens the module lacks (Components - Global, other modules' Documents, Comments, History, Tasks frames).
@@ -85,6 +86,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - Implement in the worktree following design-rules.md and implementation-patterns.md. Reuse before creating; a new shared control goes in `RazorCommonControls/V2` and gets a `/dev/components` gallery entry.
 2. Build and self-check
    - `fusion-app restart` (rebuilds the web app and restarts both instances). Fix every build error and every warning the drop introduced, then restart again.
+   - After every restart, pick the test district in the District Menu again on both instances; the server session is lost even though the sign-in cookie survives.
    - Run the guard list from the redesign-test skill section 1 yourself, and fix anything it finds before handing over.
    - Open each screen of the drop once in the browser to make sure it renders without an error toast.
 3. Test
@@ -95,7 +97,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - PASS: go to step 5.
    - FAIL: set status `rework`, fix exactly the listed blockers and majors (and cheap minors), then go back to step 2 with the next round number. Do not argue with the tester inside the code; if a defect is wrong (the plan or frame says otherwise), correct the plan's accepted deviations with the reason and note it in the next test request.
    - Third FAIL on the same drop: set status `blocked`, write what is still failing in the plan, and continue with the next drop that does not depend on it.
-   - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild); if it needs the developer (password, VPN, database), stop the loop and ask.
+   - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild, re-pick the district); if it needs the developer (sign-in on either instance, VPN, database), stop the loop and ask.
 5. Commit and push
    - In the worktree: stage the drop's code files by name, run `git diff --cached --name-only` and confirm nothing forbidden is staged, commit with the drop message.
    - `fusion-app sync` (appsettings-safe fetch and rebase onto `origin/909-ui-redesign`); if it brought changes into files of this drop, `fusion-app restart` and a quick render check; then `git -C <worktree> push origin 909-ui-redesign`.
