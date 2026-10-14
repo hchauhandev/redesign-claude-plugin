@@ -1,0 +1,45 @@
+---
+name: fusion-app
+description: Build, start, restart, stop and probe a local Fusion2 instance for redesign work without Visual Studio - a redesigned instance and a classic instance (flag off) side by side on the same APIs. Use when the redesign workflow needs the app running, needs a restart after C# or .razor changes, or needs app logs.
+argument-hint: setup | build [-All] | start | restart | stop | status | logs [-Name web|classic|<api>] [-Grep text]
+---
+
+# Fusion2 local app runner
+
+Script: `${CLAUDE_SKILL_DIR}/scripts/fusion-app.ps1` (PowerShell 7).
+Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
+
+```powershell
+& "${CLAUDE_SKILL_DIR}/scripts/fusion-app.ps1" status -Repo "<path to the Fusion2 main checkout>"
+```
+
+## What it runs
+
+| Key | URL | What |
+|---|---|---|
+| `web` | https://localhost:44340 | web app with `UseRedesignedUiLayout = true` (the screen under test) |
+| `classic` | https://localhost:44341 | the same build with the flag forced off (the "before" and regression view) |
+| `webapi`, `plan`, `project`, `task`, `common` | the ports in `FusionWebApp/appsettings.json` | the five APIs the web app calls |
+
+- The flag is switched per process with the environment variable `ApplicationSettings__UseRedesignedUiLayout`, which overrides `appsettings.json`.
+- An API already listening on its port (for example started by Visual Studio) is reused, never restarted.
+- Both web instances use the worktree's `FusionWebApp` folder as content root, so `.cshtml` and `.css` edits show without a restart; C# and `.razor` edits need `restart`.
+- Configuration lives in `<repo>/.claude/redesign/app.json` (worktree path, run folder, ports); `setup` writes the defaults.
+
+## Commands
+
+1. `setup` (once per machine): writes `app.json`, creates the worktree on `909-ui-redesign` (long paths enabled), and copies the developer's local `appsettings.json` files into it.
+   Those copies are local configuration: never stage or commit them.
+2. `build -All` (first run, or after API changes): builds the five APIs and the web app into `<runRoot>/bin/<key>`.
+3. `start`: starts missing APIs, then both web instances, and waits until each answers the login page.
+4. `restart` (after every drop that touched C# or `.razor`): stops both web instances, rebuilds the web app, starts them again.
+   A build failure prints the first errors and stops; fix them before testing.
+5. `status`: one line per service, `listening` / `down` for APIs and the HTTP status for the web instances.
+6. `logs -Name web -Grep "Unhandled error"`: server-side exceptions logged by `CustomBaseForComponent.HandleError`; `-Tail N` without `-Grep` shows the end of the log.
+7. `stop`: stops every process the script started (it never touches processes it did not start).
+
+## Rules
+
+- Never start a web instance on 44339; that port belongs to the developer's Visual Studio session.
+- If `start` reports a web instance unhealthy, read `logs -Name web` and `logs -Name web.err` before retrying; do not loop restarts.
+- Signing in to these instances uses the test account in `<repo>/.claude/redesign/test-account.json`; never use or ask for anyone's personal password.

@@ -1,0 +1,13 @@
+{
+  "name": "fusion-redesign-tools",
+  "description": "Fusion2 UI redesign workflow plugin for the 909 team",
+  "owner": {
+    "name": "909 Technologies"
+  },
+  "plugins": [
+    {
+      "name": "fusion-redesign",
+      "source": "."
+    }
+  ]
+}
