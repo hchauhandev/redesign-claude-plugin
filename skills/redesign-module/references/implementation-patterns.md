@@ -11,7 +11,7 @@ How V2 code is written in Fusion2. Read with design-rules.md (what it should loo
 - Common V2 controls live in `FusionRazorComponents/RazorCommonControls/V2`, namespace `FusionRazorComponents.RazorCommonControls.V2`. Helpers for class names are in `FxTypes.cs` (`FxCss`, `FxLevel`, `FxSize`, `FxButtonVariant`, `FxMessageLevel`); `FxCss` is internal to the Razor component assembly, so `.cshtml` pages write the `fx-` classes by hand.
 - Build through the fusion-app runner (`restart` rebuilds the web app into the run folder); never build into the default `bin` folders, which Visual Studio may lock.
 - Razor views and CSS are served with runtime compilation from the worktree's `FusionWebApp` folder, so `.cshtml` and `.css` edits show without a restart. C# and `.razor` changes need `fusion-app restart`.
-- Test instances: redesigned https://127.0.0.1:44340, classic https://127.0.0.1:44341. Port 44339 belongs to the developer's Visual Studio session; never use it.
+- Test instances: redesigned https://127.0.0.1:46340, classic https://127.0.0.1:46341, on the runner's own APIs (46161, 46366, 46391, 46374, 46377). Visual Studio owns 17161 and 443xx (44339 is its web app); never use them.
 
 
 ## Patterns

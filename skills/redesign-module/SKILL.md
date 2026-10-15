@@ -41,6 +41,7 @@ All working state lives in the Fusion2 repository under `.claude/redesign/` and 
 ```
 
 Code changes happen only in the worktree from `app.json` (default `C:/fx/redesign`, local branch `redesign-runner` tracking `origin/909-ui-redesign`), never in the developer's main checkout, which may be on another branch.
+The app runs from that worktree on the runner's own ports with its own settings copy (see the fusion-app skill), so the developer can work on any branch in Visual Studio at the same time; never stop, restart or reuse anything the developer runs.
 
 ## Hard rules
 
@@ -63,7 +64,7 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
 1. Environment
    - `fusion-app setup` then `build -All` then `start` (see the fusion-app skill); `status` must show every service up.
    - Check `test-account.json` has the `fpu` user filled; if not, ask the developer to fill it and stop.
-   - Ask the developer to sign in by hand with the test account on both https://127.0.0.1:44340 and https://127.0.0.1:44341; the agent cannot type credentials.
+   - Ask the developer to sign in by hand with the test account on both https://127.0.0.1:46340 and https://127.0.0.1:46341; the agent cannot type credentials.
    - Prove both sessions: each instance opens a module page (not the login or error page), then pick the plan's test district in the District Menu on each.
 2. Figma
    - Run the figma-capture skill for the module (skip frames already cached).
@@ -96,6 +97,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - After every restart, pick the test district in the District Menu again on both instances; the server session is lost even though the sign-in cookie survives.
    - Run the guard list from the redesign-test skill section 1 yourself, and fix anything it finds before handing over.
    - Open each screen of the drop once in the browser to make sure it renders without an error toast.
+   - `fusion-app snapshot -Files <the drop's changed files>` once the self-check passes, and again after every rework round.
 3. Test
    - Set status `testing`. Launch the tester with the Agent tool, `subagent_type: "fusion-redesign:redesign-tester"`, in the foreground, with a prompt that gives: module slug, drop number, round number, repo path, worktree path, plan path, Figma cache path, the diff range (`origin/909-ui-redesign..HEAD` plus uncommitted changes), the build log path, and the report path `reports/drop-<n>-test-<round>.md`.
    - Save the returned report at that path.
@@ -106,6 +108,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - Third FAIL on the same drop: set status `blocked`, write what is still failing in the plan, and continue with the next drop that does not depend on it.
    - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild, re-pick the district); if it needs the developer (sign-in on either instance, VPN, database), stop the loop and ask.
 5. Commit and push
+   - `fusion-app guard -Files <the drop's changed files>`. If it fails, something outside the loop edited the worktree: stop and ask the developer; never commit or discard those changes on your own.
    - In the worktree: stage the drop's code files by name, run `git diff --cached --name-only` and confirm nothing forbidden is staged, commit with the drop message.
    - `fusion-app sync` (appsettings-safe fetch and rebase onto `origin/909-ui-redesign`); if it brought changes into files of this drop, `fusion-app restart` and a quick render check; then `git -C <worktree> push origin HEAD:909-ui-redesign`.
    - Set status `pushed` with the commit hash and report path. Post one line in the conversation: drop, commit, rounds.
@@ -116,7 +119,7 @@ Keep the plan's Status table current at every status change; it is how the loop 
 
 After the last drop:
 1. Run the tester once more over every screen of the module (a whole-module round: all parity and visual items of all drops).
-2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:44341), the redesigned screenshot (https://127.0.0.1:44340) and the Figma frame side by side, with an element-by-element verdict (every element of the frame: present, text, position, alignment, control type, colour); the approved deviations; the screens built without a frame and the design source used; the dialogs each button opens and their state; the skipped screens with the reason; every commit.
+2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:46341), the redesigned screenshot (https://127.0.0.1:46340) and the Figma frame side by side, with an element-by-element verdict (every element of the frame: present, text, position, alignment, control type, colour); the approved deviations; the screens built without a frame and the design source used; the dialogs each button opens and their state; the skipped screens with the reason; every commit.
    A screen passes the audit only when every element of its frame matches; "close enough" is a fail.
 3. Confirm the worktree branch `redesign-runner` is level with `origin/909-ui-redesign`.
 4. Report to the developer in a few lines: what was done, where the audit is, anything blocked.

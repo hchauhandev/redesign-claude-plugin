@@ -44,7 +44,7 @@ Verdict: FAIL if any blocker or major; otherwise PASS (minors listed for the pol
 
 1. `fusion-app status` (see the fusion-app skill): APIs listening, both web instances answer.
    If an instance is down, report a blocker "environment" and stop; do not restart it yourself.
-2. Use the developer's existing sessions on the redesigned instance (https://127.0.0.1:44340) and, for comparisons, the classic instance (https://127.0.0.1:44341); the developer signs in to each by hand with the test account from `<repo>/.claude/redesign/test-account.json`.
+2. Use the developer's existing sessions on the redesigned instance (https://127.0.0.1:46340) and, for comparisons, the classic instance (https://127.0.0.1:46341); the developer signs in to each by hand with the test account from `<repo>/.claude/redesign/test-account.json`.
    - Use Claude in Chrome on `https://127.0.0.1:<port>`, never `localhost`: the in-app Browser pane refuses local HTTPS, and Chrome shares cookies across ports of the same host, so signing in on `localhost` would sign the developer out of their own `localhost:44339` session.
    - Never type credentials, sign out or switch accounts; you cannot sign back in, and the loop would stop for every later drop.
    - District-scoped pages use the district chosen in the District Menu, and a restart loses it: click the plan's test district there (by link text through `javascript_tool`) on each instance before opening those pages.

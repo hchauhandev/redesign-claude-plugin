@@ -11,7 +11,7 @@ You review the finished module at the end.
 | `redesign-module` | skill | The orchestrator: plan, then implement, test, rework, commit and push every drop |
 | `redesign-test` | skill | The tester's procedure: code guards, runtime health, functional parity, visual match, verdict |
 | `redesign-tester` | agent | Runs `redesign-test` in a fresh context; read-only, never changes code or data |
-| `fusion-app` | skill + script | Runs Fusion2 without Visual Studio: the five APIs plus a redesigned instance (44340) and a classic instance (44341) |
+| `fusion-app` | skill + script | Runs Fusion2 without Visual Studio, apart from your own runs: its own five APIs (46161, 46366, 46391, 46374, 46377) plus a redesigned instance (46340) and a classic instance (46341) |
 | `figma-capture` | skill | Captures the module's Figma frames once through Claude in Chrome into a local cache |
 | `references/design-rules.md` | reference | What a redesigned screen must look like; used when Figma has no frame |
 | `references/implementation-patterns.md` | reference | How V2 code is written in Fusion2 |
@@ -90,7 +90,7 @@ Only one person should run the loop on a given module at a time, since every dro
 
 ```json
 {
-  "baseUrl": "https://127.0.0.1:44340",
+  "baseUrl": "https://127.0.0.1:46340",
   "loginPath": "/Identity/Account/Login",
   "fpu": { "userName": "", "password": "" },
   "district": { "userName": "", "password": "", "note": "optional district-level user" }
@@ -110,7 +110,9 @@ Send feedback in plain words; it becomes new drops.
 
 ## Safety
 
-- Works only in its own worktree on the local branch `redesign-runner` and pushes with `git push origin HEAD:909-ui-redesign`; your main checkout and Visual Studio session (44339) are untouched.
+- Works only in its own worktree on the local branch `redesign-runner` and pushes with `git push origin HEAD:909-ui-redesign`; your main checkout is untouched.
+- Runs every service from that worktree on its own ports (APIs 46161/46366/46391/46374/46377, web 46340/46341) with its own copy of your appsettings, so you can run any branch from Visual Studio (17161, 443xx) at the same time; it never reuses or stops a process it did not start.
+- Marks its worktree with `.fusion-redesign-owner` and, before every commit, checks that only the drop's files changed (`fusion-app guard`), so an edit from another session is caught instead of committed.
 - Never stages `appsettings*.json`, `.claude/`, `.md` or `.sln` changes.
 - The tester never clicks anything that writes data (Save, Submit, Sign, Approve, Delete, status changes).
 - Classic screens stay byte for byte; everything new is behind the flag.

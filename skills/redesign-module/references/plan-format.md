@@ -10,7 +10,7 @@ Write it in Phase 0, keep the Status table current after every step, and never c
 Module prefix: `pl` (CSS section `29. Planning screens`, classes `fx-pl-*`)
 Branch: `redesign-runner` in worktree `C:/fx/redesign`, pushed to `909-ui-redesign`
 Figma cache: `.claude/redesign/<module-slug>/figma/frames.json`
-Redesigned app: https://127.0.0.1:44340 | Classic app: https://127.0.0.1:44341
+Redesigned app: https://127.0.0.1:46340 | Classic app: https://127.0.0.1:46341
 
 ## Test data
 - District: {District name} (district id {id}), plan id {planGuid}, project id {projectGuid}
