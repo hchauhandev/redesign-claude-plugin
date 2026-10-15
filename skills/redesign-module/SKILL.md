@@ -14,7 +14,7 @@ Arguments: `$ARGUMENTS`
 - `--from-drop N`: resume the loop at drop N (the plan's Status table also tells you where to resume).
 
 You own the module end to end.
-The developer does not review drops; they do one final review of the app against Figma after the last push and send feedback, which becomes new drops.
+The developer answers one question at the end of Phase 0 (the deviations awaiting approval) and does not review drops; they do one final review of the app against Figma after the last push and send feedback, which becomes new drops.
 So the tester's verdict, not a person, gates every commit: never commit a drop the tester has not passed.
 
 References (read them before Phase 0; they are part of this skill):
@@ -49,12 +49,14 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
 3. Never delete, rename or restyle a classic file. Classic components, views and CSS stay untouched except additive changes to a base class (a new `protected` helper, a new parameter with a default) when the V2 component cannot work without it.
 4. Everything new is reachable only with the flag on. V2 components never read the flag; only Razor pages and page models branch on it.
 5. Pages are edited in place: `@if (useRedesignedUi) { V2 } else { original markup, verbatim, not re-indented }`. A screen with no classic equivalent redirects to the classic home when the flag is off.
-6. Functional parity: every action, filter, report, dialog, permission gate and validation of the classic screen exists in the V2 screen, even when Figma does not draw it, gated the same way.
-7. No new NuGet packages, no new JavaScript libraries, no inline styles.
-8. Near-zero comments: no usage headers, no parameter docs; one short "why" comment only where the reason is not obvious.
-9. One commit per drop, conventional style, no co-author line: `feat(redesign): <module in lower case> drop N - <what>`.
-10. Never trigger data-changing actions in the app while verifying (Save, Submit, Sign, Approve, Delete, status transitions).
-11. Use only the test account in `test-account.json` to sign in; never ask for or use anyone's personal password.
+6. Figma is strict. Every element of the frame is built with the frame's text, order, position (left, right or centred inside its container), control type (link, button, input, plain text, badge) and colour. Never decide on your own that the classic look or a classic control wins over the frame.
+7. Functional parity: every action, filter, report, dialog, permission gate and validation of the classic screen still works in the V2 screen. When parity needs something the frame does not draw (an extra button, a read-only list where the frame edits, a different field order), it is a deviation: list it under "Deviations awaiting approval" in the plan and ask the developer in one batched question at the end of Phase 0. Build only approved deviations; until approved, follow the frame. Pure navigation the frame leaves out (Go Back, Back to ...) is dropped, because the breadcrumb and sub navigation replace it.
+8. A frame that draws a shared component (filter bar, comments, tasks, documents, status badge, tables) defines that component everywhere: change the shared V2 component or the shared CSS, never a module-only copy, and check one screen of every other module that uses it.
+9. No new NuGet packages, no new JavaScript libraries, no inline styles.
+10. Near-zero comments: no usage headers, no parameter docs; one short "why" comment only where the reason is not obvious.
+11. One commit per drop, conventional style, no co-author line: `feat(redesign): <module in lower case> drop N - <what>`.
+12. Never trigger data-changing actions in the app while verifying (Save, Submit, Sign, Approve, Delete, status transitions).
+13. Use only the test account in `test-account.json` to sign in; never ask for or use anyone's personal password.
 
 ## Phase 0: set up and plan
 
@@ -65,17 +67,22 @@ Code changes happen only in the worktree from `app.json` (default `C:/fx/redesig
    - Prove both sessions: each instance opens a module page (not the login or error page), then pick the plan's test district in the District Menu on each.
 2. Figma
    - Run the figma-capture skill for the module (skip frames already cached).
+   - Every frame and every component frame of the section must be cached before the plan is written, including one frame per tab (Tasks, Documents, Comments, History) and the expanded state of filters and menus. A frame left "not cached yet" blocks Phase 0: retry the capture, and if it still fails ask the developer for a screenshot of it.
    - Also list frames in other sections that cover screens the module lacks (Components - Global, other modules' Documents, Comments, History, Tasks frames).
+   - Sample the page background colour from a frame and compare it with the app's `body` background.
 3. Audit (follow the Phase 0 recipe in implementation-patterns.md)
    - Inventory every page of the module: route, page model, flag state, view components, Blazor components, how a user reaches it (menu, link, task URL, activity code).
    - Dead screens: redesign a screen only if the classic app reaches it and it works. If nothing reaches it or its handlers are broken, mark it skipped in the plan with the evidence; do not redesign it.
    - Map every screen, tab and dialog to a design source in the order of design-rules.md section 1, and say which source each uses.
    - Collect the parity list per screen from the classic markup and code: actions, filters, reports, dialogs, permission gates, validations, messages.
-   - Pick test data (district, entity ids) that shows every screen with real content, and record it in the plan.
+   - Button inventory: for every button, link and menu item on every screen, record what it opens (page, dialog, menu, download). Every page or dialog it opens is in scope and gets a design source like a screen; a classic dialog left inside a redesigned screen is unfinished work unless the developer approved keeping it.
+   - Compare each frame with the classic screen element by element and write down every difference in the plan, each one either as work for a drop or as a deviation awaiting approval.
+   - Pick test data (district, entity ids) that shows every screen with real content and every state the frames draw (tasks not yet Done, saved comments, uploaded documents, a plan in progress), and record it in the plan.
+   - Pick the role the frames show ("Hello, District User" means a district account). If `test-account.json` has no account for that role, ask the developer for one; until then, list the role-specific checks as untested in every report.
 4. Plan
    - Write `plan.md` per plan-format.md: foundations first (shared pieces, page gating, CSS section), then screens in the order a user meets them, then dialogs and documents, then a polish drop, then the final audit.
-   - Each drop: small enough for one test session, with screens, routes, frames, files, parity list, visual list, accepted deviations.
-   - Post a short summary of the plan in the conversation. With `--plan-only` stop here; otherwise continue straight into the loop.
+   - Each drop: small enough for one test session, with screens, routes, frames, files, parity list, button targets, visual list, approved deviations.
+   - Post a short summary of the plan in the conversation, with the deviations awaiting approval as one question. Wait for the answer before starting the loop; with `--plan-only` stop here.
 
 ## The drop loop
 
@@ -95,7 +102,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - If the agent type is not found, use `subagent_type: "general-purpose"` with the same prompt plus "Follow the fusion-redesign redesign-test skill exactly; do not edit files or data".
 4. Decide
    - PASS: go to step 5.
-   - FAIL: set status `rework`, fix exactly the listed blockers and majors (and cheap minors), then go back to step 2 with the next round number. Do not argue with the tester inside the code; if a defect is wrong (the plan or frame says otherwise), correct the plan's accepted deviations with the reason and note it in the next test request.
+   - FAIL: set status `rework`, fix exactly the listed blockers and majors (and cheap minors), then go back to step 2 with the next round number. Do not argue with the tester inside the code; if a defect is wrong because the frame itself says otherwise, quote the frame in the next test request. A defect the frame supports is fixed, never turned into a deviation without the developer's approval.
    - Third FAIL on the same drop: set status `blocked`, write what is still failing in the plan, and continue with the next drop that does not depend on it.
    - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild, re-pick the district); if it needs the developer (sign-in on either instance, VPN, database), stop the loop and ask.
 5. Commit and push
@@ -109,7 +116,8 @@ Keep the plan's Status table current at every status change; it is how the loop 
 
 After the last drop:
 1. Run the tester once more over every screen of the module (a whole-module round: all parity and visual items of all drops).
-2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:44341), the redesigned screenshot (https://127.0.0.1:44340) and the Figma frame side by side, with the verdict; the accepted deviations; the screens built without a frame and the design source used; the skipped screens with the reason; every commit.
+2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:44341), the redesigned screenshot (https://127.0.0.1:44340) and the Figma frame side by side, with an element-by-element verdict (every element of the frame: present, text, position, alignment, control type, colour); the approved deviations; the screens built without a frame and the design source used; the dialogs each button opens and their state; the skipped screens with the reason; every commit.
+   A screen passes the audit only when every element of its frame matches; "close enough" is a fail.
 3. Confirm the worktree branch `redesign-runner` is level with `origin/909-ui-redesign`.
 4. Report to the developer in a few lines: what was done, where the audit is, anything blocked.
 
@@ -119,4 +127,7 @@ After the last drop:
 - Assessor-only and role-only visibility rules are unchanged from the classic screens.
 - One Download Report menu per screen; "Out of total N" counts next to list filters are kept.
 - Tab counts only where the Figma frame draws them.
-- Shared controls win over Figma details when the control is used by several modules (the status badge shows the current status and its next actions).
+- Figma wins over shared controls too: when a frame draws a shared control differently, change the shared control for every module (rule 8). The status badge keeps its next-action buttons only because the frames draw them ("Sign and Submit").
+- No Go Back or Back to ... buttons on redesigned screens; the breadcrumb and sub navigation replace them.
+- Summary pages show "<District name> (<id>)" under the H1, as the classic pages did.
+- The Documents tab is the shared document manager (upload, edit title and comment, delete) whenever the classic app lets the user manage documents for that entity (for plans: while the plan has its Upload documents task); otherwise the read-only list.

@@ -67,6 +67,7 @@ For each parity item in the plan:
    - Write actions (Save, Create, Submit, Sign, Approve, Delete, Mark Complete, status transition buttons, uploads): never trigger. Check presence, label, enabled state, and that the same permission or state gate applies (compare with classic for the same account and data; read the gating code when the account cannot show both sides).
    - Reports: open the menu and check every classic report is listed; do not generate them.
 3. Also look for classic behaviour the plan forgot: any button, link, filter, column or message on the classic screen with no counterpart in the redesign is a major defect "parity: not in plan".
+4. Open every button, link and menu item of the screen once (without saving) and record what it opens. A page or dialog that still has the classic look inside a redesigned screen is a major defect unless the plan lists it as an approved deviation.
 
 ## 4. Visual match
 
@@ -78,9 +79,14 @@ For each screen, compare with its frame image from the cache and with the design
    - Order and placement: left versus right, above versus below, which container (`fx-page-header__actions`, `fx-module__tools`, panel head).
    - Structure classes from the design rules: one `h1.fx-page-header__title`, `fx-module fx-{prefix}` root, `ValidationSummaryControl` first, `FxCrumb` set (breadcrumb last item text), tabs with counts only where the frame draws them, report menu "Download Report".
    - Computed styles: page title 28px/700, section title 700, tab label 600, table head 700, header and tool controls 34px tall, status dot colour from the status.
-   - Tables: numeric columns right-aligned, sortable where the frame shows sort icons, "Actions" column with links.
-3. Every difference that is not in the plan's accepted deviations is a defect; give the frame element, the expected text or position, and what the app shows.
-4. Save the screenshots under `<repo>/.claude/redesign/<module>/reports/img/drop-<n>-<screen>-<round>.png` when you can, and reference them.
+   - Tables: money columns right-aligned, short number columns (Priority, rank) centred, sortable where the frame shows sort icons, "Actions" column with links.
+   - Control type per element: link versus button versus plain text versus badge versus input, exactly as the frame draws it (a plain "New" in the frame is not a badge; a plain number is not an input box).
+   - Horizontal alignment inside its container for every button and value: measure left, right and centre offsets from the DOM (Add Comment left-aligned, Apply Filters at the far right, chevron right after its text).
+   - Colours: page background (sample the frame's canvas), panel and tab backgrounds, text colour of read-only fields (ink, not grey).
+   - Shared components the frame draws (filter bar, comments, tasks, documents): check them on this screen and on one screen of another module.
+3. Walk the frame element by element (every label, button, column, badge, line and box) and list each as matched or not. Every difference that is not in the plan's approved deviations is a major defect; give the frame element, the expected text, position or style, and what the app shows. "Close enough" is a fail.
+4. Use the role the frame shows ("Hello, District User" is a district account). If the account in use has a different role, say which checks that role could change and list them under Not tested.
+5. Save the screenshots under `<repo>/.claude/redesign/<module>/reports/img/drop-<n>-<screen>-<round>.png` when you can, and reference them.
 
 ## 5. Report
 

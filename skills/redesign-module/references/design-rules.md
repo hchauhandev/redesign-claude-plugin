@@ -2,7 +2,7 @@
 
 This is the rulebook for building a redesigned (V2) screen when Figma does not cover it.
 It is distilled from everything built on `909-ui-redesign` up to `c0fe7393`: the shared V2 library, the Space Inventory, Assessment, Scheduled Maintenance and Planning screens, `fusion-ui.css`, `fusion-layout.css`, `fusion-ui.js`, and Harsh's review feedback.
-When a rule here conflicts with a Figma frame, Figma wins.
+When a rule here conflicts with a Figma frame, Figma wins, and so does the frame over the classic screen: any difference from the frame needs the developer's approval (redesign-module hard rules 6 and 7).
 When the code base conflicts with a rule here, the rule wins, and the drift is listed in section 15 so nobody copies it.
 
 Contents:
@@ -62,7 +62,7 @@ Use the token, never the hex value, in new CSS.
 | `--fx-border` | `#d2d2d2` | control borders, table head bottom border |
 | `--fx-border-soft` | `#f1f1f1` | container borders (cards, panels, filter bar, menus), table grid lines |
 | `--fx-surface-muted` | `#f8f9fa` | table head background, totals rows |
-| `--fx-canvas` | `#f6f6f6` | sub nav background |
+| `--fx-canvas` | `#f6f6f6` | page background (`body`, the Figma page grey), sub nav background |
 | `--fx-accent-width` | `3px` | every accent bar |
 
 Repeated non-token values (reuse them, do not invent new ones):
@@ -265,8 +265,9 @@ Rules:
 ```
 
 - Placement: directly after `ValidationSummaryControl`, before the page header (Figma draws "Filter ..." above the title).
-- Field grid: `fx-module-filter__fields` (two fields + button) or `--three`; for more fields use an auto-fit grid `repeat(auto-fit, minmax(180px,1fr))` with the button `justify-self: start` (Planning `fx-pl-filter`).
-- Checkbox in a filter row: `label.fx-check` with min-height 34px so it lines up with the selects.
+- Look (Figma component 1156-16534 "Filter Housing Insecurity", the reference for every module): no box and no background, a 1px `--fx-border` rule under the whole bar; the toggle is bold ink text with the filter icon before it and the chevron immediately after the text, never pushed to the far right.
+- Expanded: all fields on one line in equal columns that fill the bar, bottoms aligned, Apply Filters at the far right end. The shared CSS in section 14 of `fusion-ui.css` lays out every filter wrapper (`fx-module-filter__fields`, `fx-pl-filter`, `fx-funds-filter`, ...) this way; a new wrapper class must be added to that list, not given its own grid.
+- Checkbox in a filter row: `label.fx-check`, sized to its content.
 - Blazor filter: `FilterBarV2 Title="Filter ..." ShowActions="false"` with `SelectFieldV2` fields and a `ButtonV2` "Apply Filters"; keep pending values separate and run the dirty check on apply.
 - Keep any "Out of total N" count next to list filters.
 - Default campus or district is the first by name.
@@ -302,7 +303,9 @@ Skeleton:
 - Numbers: `fx-num` on both `th` and `td`; money through `FormulaHelper` formatting.
 - Actions column: header "Actions"; actions are links (`<a href="#" @onclick=... @onclick:preventDefault>`), several links in a flex row of underlined blue links (`fx-as-rowactions` pattern); completed state is muted text; no permission is `<span class="fx-muted-note">N/A</span>`.
 - Row-owned dialogs render their own trigger link inside the actions cell.
-- Inputs in cells: `fx-input fx-input--sm`, `fx-select fx-select--sm`; read-only display cells are inputs too so the grid lines align; inside a module, read-only inputs in tables are white with a solid border and ink text (Assessment rule, the preferred look for new modules).
+- Inputs in cells: `fx-input fx-input--sm`, `fx-select fx-select--sm`, only where the frame draws an input; a value the frame draws as plain text (for example the Priority number in reorder mode) stays plain text even if the classic screen had an input. Inside a module, read-only inputs in tables are white with a solid border and ink text (Assessment rule, the preferred look for new modules).
+- Read-only and disabled inputs everywhere show ink text, never the muted grey; only deliberately locked values (the Planning enrollment grid's earlier years) stay muted.
+- Short number columns that are not money (Priority, rank, counts) are centred, header and cells (`fx-table__center`); money stays right-aligned.
 - Warning in a cell: `fx-xx-warnfield` wrapper with an absolute red triangle icon and a `title`.
 - Editable rows: always-editable grids, or a view/edit toggle (`Edit` / `Done`) where new rows open in edit mode.
 - Totals: last `tbody` row, `<strong>` labels, `fx-num` cells, muted background, excluded from sorting.
@@ -369,10 +372,10 @@ Skeleton:
 ## 12. Documents, comments, tasks, history
 
 - Documents tab (summary screens): Figma Planning Documents frame (415-20951) draws an "Upload Documents" drop zone followed by an "Edit Documents" table (Author, Date, Filename link, Title, Comment, with Add Title / Add Comment / Save changes per row).
-  Build it with `DocumentManagerV2` (through `SiDocumentManagerV2` for entity documents).
-  When a screen only lists documents, use `vc:document-list-v2` and a secondary "Manage Documents" action that opens the module's document page.
-- Comments: `vc:comments-v2` inside `#CommentsArea`, with `<input type="hidden" id="_CurrentEntityId">` in the Comments panel.
-- Tasks: `vc:tasks-for-entity-v2` inside `#TaskArea`.
+  Build it with `DocumentManagerV2` (through `SiDocumentManagerV2` for entity documents), in the tab itself, whenever the classic app lets the user manage that entity's documents (the same gate the classic upload page had, for example the entity's Upload documents task).
+  Fall back to the read-only `vc:document-list-v2` only when the user may not manage documents.
+- Comments (frame 415-21706): `vc:comments-v2` inside `#CommentsArea`, with `<input type="hidden" id="_CurrentEntityId">` in the Comments panel. Author bold; "New" as plain text in the Date column (no badge); bold "Add new comment" / "View or edit comment" labels above the boxes; Add Comment and Save changes left-aligned under the box.
+- Tasks (frame 415-20196): `vc:tasks-for-entity-v2` inside `#TaskArea`. Every task label is a link; "Required" bold, "Optional" plain; Deadline with a green dot; the Change Status column is always present and lists the task's transitions as links ("In progress", "Done").
 - Status history: `WorkflowHistoryV2 ForEntity=...` (Server); show `DigitalSignatureStatusBar` above it only when the old signing flow is on.
 
 ---

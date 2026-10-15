@@ -26,7 +26,11 @@ figma/
   415-7680-projects-top.png  top third at higher zoom (header, tabs, first rows) for reading small text
 ```
 
-Also list the section's component frames (purple layer icons, for example "Filter Housing Insecurity", "Distribute Enrollment Tabs") with their ids; capture them like frames.
+Also list the section's component frames (purple layer icons, for example "Filter Housing Insecurity", "Distribute Enrollment Tabs") with their ids; capture them like frames, including both the collapsed and the expanded state when the component draws both.
+Capture is complete only when every frame and component frame in the section has a file; never hand over a cache with a "not cached yet" entry. The tab frames (Tasks, Documents, Comments, History) are the ones most often missed, and the screens built from guesses were the ones the developer rejected.
+
+Wide frames: the right side of a 2000px frame sits under the Properties panel. Pan with the hand tool (bottom toolbar) by dragging the canvas, then zoom the visible part; save each part as a crop (`<id>-<name>-left.png`, `-right.png`).
+Finding a component's id: expand the section in the Layers panel, find the row's position with `getBoundingClientRect()` through `javascript_tool`, click it once, and read `node-id` from the tab URL a few seconds later.
 
 ## Procedure
 
