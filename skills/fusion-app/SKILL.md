@@ -28,9 +28,12 @@ Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
 
 ## Commands
 
-1. `setup` (once per machine): writes `app.json`, creates the worktree on `909-ui-redesign` (long paths enabled), and copies the developer's local `appsettings.json` files into it.
+1. `setup` (once per machine, safe to re-run): writes `app.json`, creates the worktree on the local branch `redesign-runner` tracking `origin/909-ui-redesign` (long paths enabled), and copies the developer's local `appsettings.json` files into it.
+   The worktree never checks out `909-ui-redesign` itself, so the developer's main checkout can use that branch at the same time.
+   An existing worktree that is on `909-ui-redesign` or detached is moved onto `redesign-runner` in place, keeping its commits and uncommitted changes.
    Those copies are local configuration: never stage or commit them.
-2. `sync` (before building a drop and before every push): restores the copied appsettings, refuses if the worktree has uncommitted work, rebases onto origin, re-copies the local appsettings.
+2. `sync` (before building a drop and before every push): restores the copied appsettings, refuses if the worktree has uncommitted work or is not on `redesign-runner`, rebases onto `origin/909-ui-redesign`, re-copies the local appsettings.
+   Push afterwards with `git -C <worktree> push origin HEAD:909-ui-redesign`.
    Run it only with no uncommitted drop changes (commit first, then sync, then push).
 3. `build -All` (first run, or after API changes): builds the five APIs and the web app into `<runRoot>/bin/<key>`.
 4. `start`: starts missing APIs, then both web instances, and waits until each answers the login page.

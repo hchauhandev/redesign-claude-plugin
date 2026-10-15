@@ -40,11 +40,11 @@ All working state lives in the Fusion2 repository under `.claude/redesign/` and 
     audit.html              final audit page
 ```
 
-Code changes happen only in the worktree from `app.json` (default `C:/fx/redesign`, branch `909-ui-redesign`), never in the developer's main checkout, which may be on another branch.
+Code changes happen only in the worktree from `app.json` (default `C:/fx/redesign`, local branch `redesign-runner` tracking `origin/909-ui-redesign`), never in the developer's main checkout, which may be on another branch.
 
 ## Hard rules
 
-1. Branch `909-ui-redesign` only, in the worktree. Before every push: `git fetch`, then `git rebase --autostash origin/909-ui-redesign` if the remote moved. A rebase conflict in a file someone else changed: stop and ask.
+1. Work only on the worktree's local branch `redesign-runner`; never check out `909-ui-redesign` in the worktree (the developer's main checkout may need it). Push only with `git push origin HEAD:909-ui-redesign`. Before every push: `fusion-app sync` (fetch and rebase onto `origin/909-ui-redesign`). A rebase conflict in a file someone else changed: stop and ask.
 2. Stage files by name. Never stage `appsettings*.json`, anything under `.claude/`, any `.md`, or `.sln` changes.
 3. Never delete, rename or restyle a classic file. Classic components, views and CSS stay untouched except additive changes to a base class (a new `protected` helper, a new parameter with a default) when the V2 component cannot work without it.
 4. Everything new is reachable only with the flag on. V2 components never read the flag; only Razor pages and page models branch on it.
@@ -100,7 +100,7 @@ For each drop whose status is not `pushed` or `skipped`, in plan order:
    - An `environment` blocker (app down, sign-in failed, Figma unreadable): fix the environment if it is yours (restart, rebuild, re-pick the district); if it needs the developer (sign-in on either instance, VPN, database), stop the loop and ask.
 5. Commit and push
    - In the worktree: stage the drop's code files by name, run `git diff --cached --name-only` and confirm nothing forbidden is staged, commit with the drop message.
-   - `fusion-app sync` (appsettings-safe fetch and rebase onto `origin/909-ui-redesign`); if it brought changes into files of this drop, `fusion-app restart` and a quick render check; then `git -C <worktree> push origin 909-ui-redesign`.
+   - `fusion-app sync` (appsettings-safe fetch and rebase onto `origin/909-ui-redesign`); if it brought changes into files of this drop, `fusion-app restart` and a quick render check; then `git -C <worktree> push origin HEAD:909-ui-redesign`.
    - Set status `pushed` with the commit hash and report path. Post one line in the conversation: drop, commit, rounds.
 
 Keep the plan's Status table current at every status change; it is how the loop resumes after an interruption or a context reset.
@@ -110,7 +110,7 @@ Keep the plan's Status table current at every status change; it is how the loop 
 After the last drop:
 1. Run the tester once more over every screen of the module (a whole-module round: all parity and visual items of all drops).
 2. Build `audit.html` in the module folder: for each Figma frame and each screen, the classic screenshot (https://127.0.0.1:44341), the redesigned screenshot (https://127.0.0.1:44340) and the Figma frame side by side, with the verdict; the accepted deviations; the screens built without a frame and the design source used; the skipped screens with the reason; every commit.
-3. Confirm the worktree branch is level with `origin/909-ui-redesign`.
+3. Confirm the worktree branch `redesign-runner` is level with `origin/909-ui-redesign`.
 4. Report to the developer in a few lines: what was done, where the audit is, anything blocked.
 
 ## Decisions that carry over

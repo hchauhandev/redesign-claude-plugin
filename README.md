@@ -72,7 +72,7 @@ Updates: `/plugin marketplace update fusion-redesign-tools`, or turn on auto-upd
    /fusion-redesign:fusion-app start
    /fusion-redesign:fusion-app status
    ```
-   `setup` creates a worktree at `C:/fx/redesign` on `909-ui-redesign` and copies your local appsettings into it; `status` should show all five APIs `listening` and both web instances answering.
+   `setup` creates a worktree at `C:/fx/redesign` on a local branch `redesign-runner` that tracks `origin/909-ui-redesign` (so your main checkout stays free to use `909-ui-redesign`) and copies your local appsettings into it; `status` should show all five APIs `listening` and both web instances answering.
    Paths and ports are in `.claude/redesign/app.json` if you need to change them.
 4. Keep a Chrome window open and visible, signed in to Figma.
 5. Read the plan before letting the loop run the first time:
@@ -110,7 +110,7 @@ Send feedback in plain words; it becomes new drops.
 
 ## Safety
 
-- Works only in its own worktree on `909-ui-redesign`; your main checkout and Visual Studio session (44339) are untouched.
+- Works only in its own worktree on the local branch `redesign-runner` and pushes with `git push origin HEAD:909-ui-redesign`; your main checkout and Visual Studio session (44339) are untouched.
 - Never stages `appsettings*.json`, `.claude/`, `.md` or `.sln` changes.
 - The tester never clicks anything that writes data (Save, Submit, Sign, Approve, Delete, status changes).
 - Classic screens stay byte for byte; everything new is behind the flag.

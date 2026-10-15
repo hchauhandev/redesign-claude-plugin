@@ -5,8 +5,10 @@ Two web instances share one set of APIs: the redesigned UI and the classic UI (f
 so the tester can compare a screen before and after on the same data.
 
 Commands:
-  setup    create the redesign worktree, copy local appsettings into it, write app.json
-  sync     bring the worktree level with origin (appsettings-safe rebase), then re-copy local appsettings
+  setup    create the redesign worktree on its own local branch tracking origin/<branch>, copy local appsettings into it, write app.json
+  sync     rebase the worktree branch onto origin/<branch> (appsettings-safe), then re-copy local appsettings
+The worktree never checks out <branch> itself, so the developer's main checkout stays free to use it.
+Push from the worktree with: git push origin HEAD:<branch>
   build    build the web app (and the APIs with -All) into the run folder
   start    start the APIs that are not already listening, then both web instances
   restart  stop the web instances, rebuild the web app, start them again
@@ -31,6 +33,7 @@ $ConfigPath = Join-Path $Repo '.claude/redesign/app.json'
 function Get-DefaultConfig {
     [ordered]@{
         branch     = '909-ui-redesign'
+        localBranch = 'redesign-runner'
         worktree   = 'C:/fx/redesign'
         runRoot    = 'C:/fx/run'
         appsettingsToCopy = @(
@@ -55,7 +58,32 @@ function Get-DefaultConfig {
 
 function Get-Config {
     if (-not (Test-Path $ConfigPath)) { throw "Missing $ConfigPath. Run: fusion-app.ps1 setup -Repo <Fusion2 checkout>" }
-    Get-Content $ConfigPath -Raw | ConvertFrom-Json
+    $cfg = Get-Content $ConfigPath -Raw | ConvertFrom-Json
+    if (-not $cfg.PSObject.Properties['localBranch']) { $cfg | Add-Member localBranch 'redesign-runner' }
+    $cfg
+}
+
+function Test-LocalBranch([string]$Dir, [string]$Branch) {
+    & git -C $Dir show-ref --verify --quiet "refs/heads/$Branch"
+    return $LASTEXITCODE -eq 0
+}
+
+function Set-RunnerBranch($cfg) {
+    $wt = $cfg.worktree
+    $local = $cfg.localBranch
+    $current = & git -C $wt branch --show-current
+    if ($current -ne $local) {
+        if ($current -and $current -ne $cfg.branch) { throw "worktree $wt is on '$current'; expected '$local' or '$($cfg.branch)'. Move it by hand." }
+        if (Test-LocalBranch $wt $local) {
+            & git -C $wt merge-base --is-ancestor $local HEAD
+            if ($LASTEXITCODE -ne 0) { throw "branch $local already exists and is not an ancestor of the worktree HEAD; reconcile it by hand" }
+        }
+        & git -C $wt switch -q -C $local
+        if ($LASTEXITCODE -ne 0) { throw "could not move worktree $wt onto $local" }
+        Write-Host "worktree moved from $(if ($current) { $current } else { 'detached HEAD' }) to $local (commits and uncommitted changes kept)"
+    }
+    & git -C $wt branch -q --set-upstream-to "origin/$($cfg.branch)" $local
+    if ($LASTEXITCODE -ne 0) { throw "could not set upstream of $local to origin/$($cfg.branch)" }
 }
 
 function Test-Url([string]$Url, [int]$TimeoutSec = 10) {
@@ -148,20 +176,25 @@ switch ($Command) {
         if (-not (Test-Path $ConfigPath)) { Get-DefaultConfig | ConvertTo-Json -Depth 5 | Set-Content $ConfigPath; Write-Host "wrote $ConfigPath" }
         $cfg = Get-Config
         New-Item -ItemType Directory -Force (Join-Path $cfg.runRoot 'logs'), (Join-Path $cfg.runRoot 'bin') | Out-Null
+        & git -C $Repo fetch -q origin
+        if ($LASTEXITCODE -ne 0) { throw 'git fetch failed' }
         if (-not (Test-Path (Join-Path $cfg.worktree '.git'))) {
-            & git -C $Repo fetch -q origin
-            & git -C $Repo -c core.longpaths=true worktree add $cfg.worktree $cfg.branch
+            $start = if (Test-LocalBranch $Repo $cfg.localBranch) { @($cfg.localBranch) } else { @('-b', $cfg.localBranch, "origin/$($cfg.branch)") }
+            & git -C $Repo -c core.longpaths=true worktree add $cfg.worktree @start
             if ($LASTEXITCODE -ne 0) { throw 'worktree add failed' }
             & git -C $cfg.worktree config core.longpaths true
         }
+        Set-RunnerBranch $cfg
         foreach ($f in $cfg.appsettingsToCopy) {
             Copy-Item (Join-Path $Repo $f) (Join-Path $cfg.worktree $f) -Force
         }
-        Write-Host "worktree $($cfg.worktree) on $(& git -C $cfg.worktree branch --show-current); local appsettings copied (never stage them)"
+        Write-Host "worktree $($cfg.worktree) on $($cfg.localBranch) tracking origin/$($cfg.branch) (push with: git push origin HEAD:$($cfg.branch)); local appsettings copied (never stage them)"
     }
     'sync' {
         $cfg = Get-Config
         $wt = $cfg.worktree
+        $current = & git -C $wt branch --show-current
+        if ($current -ne $cfg.localBranch) { throw "worktree $wt is on '$current', not $($cfg.localBranch); run setup to migrate it" }
         foreach ($f in $cfg.appsettingsToCopy) { & git -C $wt checkout -- $f }
         $dirty = & git -C $wt status --porcelain
         if ($dirty) { throw "worktree has uncommitted changes; commit or discard them before sync:`n$($dirty -join "`n")" }
@@ -169,7 +202,7 @@ switch ($Command) {
         & git -C $wt rebase "origin/$($cfg.branch)"
         if ($LASTEXITCODE -ne 0) { throw 'rebase stopped on a conflict; resolve it in the worktree (git -C <worktree> status), then run sync again' }
         foreach ($f in $cfg.appsettingsToCopy) { Copy-Item (Join-Path $Repo $f) (Join-Path $wt $f) -Force }
-        Write-Host "worktree level with origin/$($cfg.branch) at $(& git -C $wt log --oneline -1); local appsettings re-copied"
+        Write-Host "$($cfg.localBranch) rebased onto origin/$($cfg.branch), at $(& git -C $wt log --oneline -1); local appsettings re-copied"
     }
     'build' {
         $cfg = Get-Config
