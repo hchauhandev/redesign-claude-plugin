@@ -49,6 +49,13 @@ The app runs from that worktree on the runner's own ports with its own settings 
 2. Stage files by name. Never stage `appsettings*.json`, anything under `.claude/`, any `.md`, or `.sln` changes.
 3. Never delete, rename or restyle a classic file. Classic components, views and CSS stay untouched except additive changes to a base class (a new `protected` helper, a new parameter with a default) when the V2 component cannot work without it.
 4. Two flags gate every redesigned screen: the global `ApplicationSettings.UseRedesignedUiLayout` owns the chrome (layout, menus, breadcrumb), and a module flag `UseRedesigned<Module>Layout` owns that module's screens. Pages and page models of a module branch on `ApplicationSettings.Is<Module>Redesigned` (global AND module). V2 components never read a flag. The Home dashboards (`Plan/District/Index`, `Plan/FPU/Index`) stay on the global flag.
+   The redesign was built in layers: the shared chrome and common controls first (global flag), then each module's screens on top of them, so a module flag only works together with the global one:
+
+   | `UseRedesignedUiLayout` | `UseRedesigned<Module>Layout` | What the user sees |
+   |---|---|---|
+   | off | off or on | the old design everywhere |
+   | on | off | the new common layout (chrome, menus, breadcrumb, shared controls) with the module's old screens |
+   | on | on | the new common layout with the module's redesigned screens |
    A module's first drop adds its flag: a property in `ApplicationSettingsDto`, the static property plus `Is<Module>Redesigned` in `ApplicationSettings` (`WebApiClient.cs`), the copy line in `ApiClientHelper`, the key as `false` in the committed `FusionWebApp/appsettings.json` (staged as a one-line change on the HEAD version, never the local copy), `true` in the developer's and the runner's local copies, and the flag name in `app.json` `redesignFlags` so the runner turns it on for the redesigned instance and off for the classic one.
 5. Pages are edited in place: `@if (ApplicationSettings.Is<Module>Redesigned) { V2 } else { original markup, verbatim, not re-indented }`. A screen with no classic equivalent redirects to the classic home when the flag is off.
 6. Figma is strict. Every element of the frame is built with the frame's text, order, position (left, right or centred inside its container), control type (link, button, input, plain text, badge) and colour. Never decide on your own that the classic look or a classic control wins over the frame.

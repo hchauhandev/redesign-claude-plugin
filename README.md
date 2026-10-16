@@ -1,7 +1,7 @@
 # fusion-redesign
 
 A Claude Code plugin that redesigns a Fusion2 module from the FUSION Figma file with minimal manual work.
-It plans the module in small drops, builds each drop behind the `UseRedesignedUiLayout` flag, has an independent tester agent check it against Figma and the classic screen, and commits and pushes each drop to `909-ui-redesign` once it passes.
+It plans the module in small drops, builds each drop behind two flags (the global `UseRedesignedUiLayout` for the shared layout and `UseRedesigned<Module>Layout` for the module's screens; global off = old design, global on with the module off = new layout with the module's old screens, both on = redesigned module), has an independent tester agent check it against Figma and the classic screen, and commits and pushes each drop to `909-ui-redesign` once it passes.
 You review the finished module at the end.
 
 ## What is inside
@@ -115,7 +115,7 @@ Send feedback in plain words; it becomes new drops.
 - Marks its worktree with `.fusion-redesign-owner` and, before every commit, checks that only the drop's files changed (`fusion-app guard`), so an edit from another session is caught instead of committed.
 - Never stages `appsettings*.json`, `.claude/`, `.md` or `.sln` changes.
 - The tester never clicks anything that writes data (Save, Submit, Sign, Approve, Delete, status changes).
-- Classic screens stay byte for byte; everything new is behind the flag.
+- Classic screens stay byte for byte; everything new is behind the global flag plus the module's own flag, so a module can be shipped or hidden on its own.
 
 ## Maintaining the plugin
 
