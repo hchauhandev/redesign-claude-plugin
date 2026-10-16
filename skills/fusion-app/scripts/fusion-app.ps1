@@ -55,6 +55,7 @@ function Get-DefaultConfig {
         worktree      = 'C:/fx/redesign'
         runRoot       = 'C:/fx/run'
         configDir     = 'C:/fx/run/config'
+        redesignFlags = @('UseRedesignedUiLayout', 'UseRedesignedPlanningLayout')
         appsettingsToCopy = @(
             'FusionWebApp/appsettings.json', 'Fusion2.WebApi/appsettings.json', 'Plan.Api/appsettings.json',
             'Project.API/appsettings.json', 'Task.API/appsettings.json', 'CommonServices.Api/appsettings.json',
@@ -92,7 +93,17 @@ function Update-ConfigLayout($cfg) {
 
 function Get-Config {
     if (-not (Test-Path $ConfigPath)) { throw "Missing $ConfigPath. Run: fusion-app.ps1 setup -Repo <Fusion2 checkout>" }
-    Update-ConfigLayout (Get-Content $ConfigPath -Raw | ConvertFrom-Json)
+    $cfg = Update-ConfigLayout (Get-Content $ConfigPath -Raw | ConvertFrom-Json)
+    if (-not $cfg.PSObject.Properties['redesignFlags']) { $cfg | Add-Member redesignFlags (Get-DefaultConfig).redesignFlags }
+    $cfg
+}
+
+# The global flag owns the chrome; each module flag (UseRedesigned<Module>Layout) owns that module's screens.
+# The redesigned instance turns every flag on, the classic instance turns every flag off.
+function Get-FlagEnv($cfg, [bool]$On) {
+    $vars = Get-ServiceEnv $cfg
+    foreach ($flag in $cfg.redesignFlags) { $vars["ApplicationSettings__$flag"] = $(if ($On) { 'true' } else { 'false' }) }
+    return $vars
 }
 
 function Test-LocalBranch([string]$Dir, [string]$Branch) {
@@ -264,12 +275,8 @@ function Start-Apis($cfg) {
 function Start-Web($cfg) {
     $dll = Join-Path $cfg.runRoot 'bin/web/Fusion2.WebApplication.dll'
     $root = Join-Path $cfg.worktree $cfg.web.contentRoot
-    $redesigned = Get-ServiceEnv $cfg
-    $redesigned['ApplicationSettings__UseRedesignedUiLayout'] = 'true'
-    $classic = Get-ServiceEnv $cfg
-    $classic['ApplicationSettings__UseRedesignedUiLayout'] = 'false'
-    Start-FusionProcess $cfg 'web' $dll $cfg.web.redesignUrl $root $redesigned
-    Start-FusionProcess $cfg 'classic' $dll $cfg.web.classicUrl $root $classic
+    Start-FusionProcess $cfg 'web' $dll $cfg.web.redesignUrl $root (Get-FlagEnv $cfg $true)
+    Start-FusionProcess $cfg 'classic' $dll $cfg.web.classicUrl $root (Get-FlagEnv $cfg $false)
     foreach ($u in @($cfg.web.redesignUrl, $cfg.web.classicUrl)) {
         $code = Wait-Healthy ($u + $cfg.web.healthPath)
         if ($code -eq 0) { throw "web instance $u did not become healthy; see logs" }

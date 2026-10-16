@@ -24,7 +24,7 @@ Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
 
 - Isolation: the runner builds every service from the worktree and runs it on its own ports, and it never uses another process's port. Visual Studio keeps 17161 and the IIS Express range 443xx (44339 for the web app); another worktree's runner (for example `C:/fx/perf-run`) keeps its own range (451xx). So the developer can run any branch from Visual Studio while the runner works, and neither sees the other's code.
 - Every runner process gets `ApplicationSettings__WebApiUrl`, `__PlanApiUrl`, `__ProjectApiUrl`, `__TaskApiUrl` and `__CommonApiUrl` pointing at the runner's APIs, so no request leaves the runner's set.
-- The flag is switched per process with the environment variable `ApplicationSettings__UseRedesignedUiLayout`, which overrides `appsettings.json`.
+- The flags are switched per process with environment variables (`ApplicationSettings__UseRedesignedUiLayout`, `ApplicationSettings__UseRedesignedPlanningLayout`, ...), which override `appsettings.json`. The list comes from `redesignFlags` in `app.json`: the redesigned instance turns every flag on, the classic instance turns every flag off. A new module flag is added to that list.
 - If a runner port is held by any other process, `start` stops with the pid instead of sharing it; free the port or change it in `app.json`.
 - BackgroundServices is never started (it runs scheduled jobs such as the plan rollover).
 - Both web instances use the worktree's `FusionWebApp` folder as content root, so `.cshtml` and `.css` edits show without a restart; C# and `.razor` edits need `restart`.

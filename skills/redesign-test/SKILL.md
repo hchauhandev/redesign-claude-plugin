@@ -34,7 +34,7 @@ Verdict: FAIL if any blocker or major; otherwise PASS (minors listed for the pol
 2. Classic untouched:
    - `git diff -w --numstat <range>` shows 0 deleted lines in every touched page, view, classic component and base class.
    - In every touched `.cshtml`, the `else` branch of `ApplicationSettings.UseRedesignedUiLayout` is byte-identical to the base version (`git diff -w` hunks only add the `@if` branch, the `else {` line and the closing brace).
-3. `grep -n UseRedesignedUiLayout` finds nothing in new or changed V2 components (`*V2.razor`, `*V2.cs`).
+3. `grep -n "UseRedesignedUiLayout\|IsPlanningRedesigned\|Is[A-Za-z]*Redesigned"` finds nothing in new or changed V2 components (`*V2.razor`, `*V2.cs`); the module's pages branch on `Is<Module>Redesigned`, not on the global flag.
 4. CSS: every added selector in `fusion-ui.css` starts with `.fx-`; it sits in the module's numbered section; every `!important` has a comment naming the legacy rule it beats; no hex colour where a `--fx-*` token exists.
 5. Markup: no `style="..."` attributes added in V2 markup except the established `Style` parameter of `SortHeaderV2` for column widths; no new JavaScript libraries; no NuGet changes in any `.csproj`.
 6. Comments: no usage headers or parameter docs in new files; at most a one-line "why" comment where the reason is not obvious.
