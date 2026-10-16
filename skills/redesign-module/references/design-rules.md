@@ -312,6 +312,9 @@ Skeleton:
 - Selected row: `tr.is-selected` with muted background and a 3px amber inset on the last cell.
 - Long lists: no pagination in module lists; use a scroll container with sticky headers (`thead th { position: sticky; top: 0; z-index: 1 }`, and the rule must also target `th.fx-table__sortable` because that class sets `position: relative`).
 - The parent owns `<tr @key>`; row components render cells.
+- Wide tables must fit their wrap: after adding a control to a cell (a select, an input), check `table.scrollWidth <= wrap.clientWidth` at the test viewport; give the control a fixed narrow width (`width: 6rem; min-width: 0`) and trim the module's cell padding before accepting a horizontal scrollbar.
+  A short number column the frame centres (Score) uses `fx-table__center`, as do checkbox columns.
+- A select in a cell that may hold "nobody" / "none" starts with an empty option and shows blank for that state; never default it to the first lookup item, because the next Save would store it.
 
 ---
 

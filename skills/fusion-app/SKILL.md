@@ -46,6 +46,7 @@ Run it with the PowerShell tool, always passing the Fusion2 checkout as `-Repo`:
 4. `start`: starts the runner's APIs that are not running, then both web instances, and waits until each answers the login page.
 5. `restart` (after every drop that touched C# or `.razor`): stops both web instances, rebuilds the web app, starts them again. `restart -All` also rebuilds and restarts the runner's APIs (after `sync` brought API changes).
    The sign-in cookie survives a restart but the server session does not: pick the test district in the District Menu again on each instance before opening district-scoped pages.
+   FPU pages that need no district (Spending Plan): open `/` and wait until the home page lists the districts, then `/?DistrictId=0&handler=ChangeDistrict`, wait until the top menu shows the business process, then click it; a direct URL, or the handler before the home page has rendered, lands on the FPU home or `/Error`.
    A build failure prints the first errors and stops; fix them before testing.
 6. `status`: one line per service, `listening` / `down` for APIs and the HTTP status for the web instances.
 7. `logs -Name web -Grep "Unhandled error"`: server-side exceptions logged by `CustomBaseForComponent.HandleError`; `-Tail N` without `-Grep` shows the end of the log.

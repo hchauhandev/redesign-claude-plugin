@@ -48,6 +48,7 @@ Verdict: FAIL if any blocker or major; otherwise PASS (minors listed for the pol
    - Use Claude in Chrome on `https://127.0.0.1:<port>`, never `localhost`: the in-app Browser pane refuses local HTTPS, and Chrome shares cookies across ports of the same host, so signing in on `localhost` would sign the developer out of their own `localhost:44339` session.
    - Never type credentials, sign out or switch accounts; you cannot sign back in, and the loop would stop for every later drop.
    - District-scoped pages use the district chosen in the District Menu, and a restart loses it: click the plan's test district there (by link text through `javascript_tool`) on each instance before opening those pages.
+   - FPU pages with no district: open `/`, wait for the district list, then `/?DistrictId=0&handler=ChangeDistrict`, wait for the top menu, then click the business process item; a direct URL lands on the FPU home or the Error page.
    - Never print the credentials in your output.
    - If an instance shows the login page or an error page instead of a session, report a blocker "environment: sign-in <port>" and stop.
 3. For each screen in the drop: open its route with the plan's test data, then wait until the Blazor circuit has painted (no "Please wait while page is loading", the H1 present, `document.readyState === 'complete'`, and the main component's content present). Ignore the Zendesk `iframe#launcher`.
