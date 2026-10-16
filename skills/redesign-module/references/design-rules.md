@@ -382,6 +382,9 @@ Skeleton:
 
 ## 13. States
 
+- One paint: a screen shows its loading note until every lookup, list and count it needs has arrived (`Task.WhenAll` in the component or the page model), then renders everything at once. A select, button or panel that appears after the rest is a defect. Child controls that fetch their own lookups (`RegularDropDownWithId`, `RegularDropDownWithoutCascade`) are replaced by plain `fx-select` elements bound to lists the parent loaded.
+- Status history is a "Status History" tab with a count (`WorkflowHistoryV2` + `TabCountV2`), as on the plan summaries, never a link that opens a modal.
+
 - Loading: `<div class="fx-muted-note">Loading......</div>`.
 - Empty table: a `colspan` row with `fx-muted-note` text; empty list without table: `<p class="fx-muted-note">`.
 - Waiting for a selection: `<div class="fx-muted-note">Select a building to see its rooms.</div>`.

@@ -80,6 +80,7 @@ The app runs from that worktree on the runner's own ports with its own settings 
    - Also list frames in other sections that cover screens the module lacks (Components - Global, other modules' Documents, Comments, History, Tasks frames).
    - Sample the page background colour from a frame and compare it with the app's `body` background.
 3. Audit (follow the Phase 0 recipe in implementation-patterns.md)
+   - Partly done module: when some screens already have a V2 branch (an earlier run, or a screen built inside another module's drops), start from what exists. For each such screen, open the redesigned instance and compare it with its frame and with the classic screen element by element; list what passes, what is still classic inside it (dialogs behind buttons, links that open classic modals, late-loading controls) and what deviates. The plan covers only the gaps and fixes; nothing that passes is rebuilt, and the earlier drop's approved deviations carry over unless the developer withdraws them.
    - Inventory every page of the module: route, page model, flag state, view components, Blazor components, how a user reaches it (menu, link, task URL, activity code).
    - Dead screens: redesign a screen only if the classic app reaches it and it works. If nothing reaches it or its handlers are broken, mark it skipped in the plan with the evidence; do not redesign it.
    - Map every screen, tab and dialog to a design source in the order of design-rules.md section 1, and say which source each uses.

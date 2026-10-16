@@ -84,6 +84,7 @@ For each screen, compare with its frame image from the cache and with the design
    - Horizontal alignment inside its container for every button and value: measure left, right and centre offsets from the DOM (Add Comment left-aligned, Apply Filters at the far right, chevron right after its text).
    - Colours: page background (sample the frame's canvas), panel and tab backgrounds, text colour of read-only fields (ink, not grey).
    - Shared components the frame draws (filter bar, comments, tasks, documents): check them on this screen and on one screen of another module.
+   - One paint: after the loading note disappears, poll the DOM every 250 ms for 5 s; any select, button, panel or table that appears in a later paint is a major defect.
 3. Walk the frame element by element (every label, button, column, badge, line and box) and list each as matched or not. Every difference that is not in the plan's approved deviations is a major defect; give the frame element, the expected text, position or style, and what the app shows. "Close enough" is a fail.
 4. Use the role the frame shows ("Hello, District User" is a district account). If the account in use has a different role, say which checks that role could change and list them under Not tested.
 5. Save the screenshots under `<repo>/.claude/redesign/<module>/reports/img/drop-<n>-<screen>-<round>.png` when you can, and reference them.
