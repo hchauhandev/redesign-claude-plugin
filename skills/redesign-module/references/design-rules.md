@@ -315,6 +315,7 @@ Skeleton:
 - Wide tables must fit their wrap: after adding a control to a cell (a select, an input), check `table.scrollWidth <= wrap.clientWidth` at the test viewport; give the control a fixed narrow width (`width: 6rem; min-width: 0`) and trim the module's cell padding before accepting a horizontal scrollbar.
   A short number column the frame centres (Score) uses `fx-table__center`, as do checkbox columns.
 - A select in a cell that may hold "nobody" / "none" starts with an empty option and shows blank for that state; never default it to the first lookup item, because the next Save would store it.
+- When a frame contradicts a shared rule that carries `!important` (for example `.fx-num` right-aligns numbers to beat Bootstrap's `.text-left`), give the module's cells their own class (`fx-xx-table__money`) and style that; never add a second `!important`, and never change the shared rule for one module.
 
 ---
 

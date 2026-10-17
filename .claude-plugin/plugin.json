@@ -1,7 +1,7 @@
 {
   "name": "fusion-redesign",
   "displayName": "Fusion2 Redesign",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Autonomous Figma-driven redesign of Fusion2 modules: plan drops, implement V2 screens behind the UseRedesignedUiLayout flag, test each drop with an independent tester, then commit and push.",
   "author": { "name": "909 Technologies" },
   "keywords": ["fusion2", "redesign", "figma", "blazor", "razor-pages"]
