@@ -329,7 +329,7 @@ Skeleton:
   Wrap native inputs in `<label class="fx-field">`; wrap composite or classic controls in `<div class="fx-field">`.
   Classic input controls take `InputCssClass="fx-input" | "fx-select" | "fx-textarea"`.
 - Required: `fx-field--required` (red asterisk after the label); mark every field the API requires.
-- Validation: `ValidationSummaryComponent` at the top of the panel or dialog for server errors; prefer `.fx-field.is-invalid` + `fx-field__error` for field errors in new forms.
+- Validation: `ValidationSummaryComponentV2` (the shared error modal: title "Your request failed", warning icon, intro line, bullet list of the messages, Close; same `ErrorList` / `Show` / `CloseEventCallback` as the classic box) for server errors, placed where the classic box was; prefer `.fx-field.is-invalid` + `fx-field__error` for field errors in new forms.
 - Save placement: top right in `fx-module-panel__head > fx-module-panel__actions`, secondary actions first, primary "Save Changes" last; long tables may repeat it in `fx-module-panel__foot`; one placement per screen otherwise.
 - Permission-gated save: `SaveButtonComponent` with `ShowIcon="false"`, `ButtonLabel="Save Changes"`, `cssClass="fx-btn fx-btn--primary"`, `ResourceName`, `ResourceCode`.
   Back: `GoBackComponent` with `ButtonClass="fx-btn fx-btn--secondary"` and `IsDirty`.
@@ -349,7 +349,7 @@ Skeleton:
 <ModalV2 @ref="dialog" Title="Building Summary Report" Icon="" IsLarge="true" CloseOnBackdrop="false" OnClose="Close">
     <ChildContent>
         <ToastComponent />
-        <ValidationSummaryComponent ErrorList="ErrorList" Show="ShowError" />
+        <ValidationSummaryComponentV2 ErrorList="ErrorList" Show="ShowError" />
         <div class="fx-module-form"> ...fields... </div>
     </ChildContent>
     <Footer>
@@ -364,6 +364,8 @@ Skeleton:
 - Size: default for confirmations and small forms, `IsLarge` for report, filter, upload and add forms, `IsExtraLarge` for tables and pickers.
 - Footer: primary first (left), Cancel or Close secondary last (pushed right); use a `<Footer>` rather than `PrimaryText` whenever validation may keep the dialog open.
 - Read-only dialogs: `SecondaryText="Close"`, no primary.
+- A dialog that holds a tall table is a flex column capped at `calc(100vh - 6rem)` (body and its wrapper flex, the table wrap takes the rest and scrolls alone with a sticky head), so the header and footer keep their place as the classic `modal-dialog-scrollable` did; see `.fx-pl-spend__dialog`. Never a guessed `max-height` on the table wrap.
+- Validation errors inside a dialog open the shared `ValidationSummaryComponentV2` modal over it; never the classic top-of-dialog box in V2 markup.
 - A V2 dialog inherits the classic dialog's base, exposes `public async Task OpenAsync(args) { await ShowAsync(args); await dialog.ShowAsync(); }` and passes `OnClose="Close"` so the base resets.
   For slow loads show first, then load behind a "Loading......" note.
   Callers keep their own V2-typed `@ref` because the classic `ShowAsync` is not virtual.
