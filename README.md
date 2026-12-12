@@ -19,9 +19,8 @@ You review the finished module at the end.
 
 ## Access
 
-This repository is private: <https://github.com/harsh-909/fusion-redesign>.
-Ask Harsh to add your GitHub account as a collaborator (read access is enough), then accept the invitation from your GitHub notifications or email.
-The link alone does not grant access.
+This repository is public: <https://github.com/hchauhandev/redesign-claude-plugin>.
+No invitation is needed to read or install it.
 
 ## Prerequisites
 
@@ -31,7 +30,7 @@ The link alone does not grant access.
   gh auth login
   gh auth setup-git
   ```
-  Claude Code uses these stored credentials to fetch a private plugin; a `GITHUB_TOKEN` variable alone is not enough.
+  The plugin installs without them now that the repository is public; the loop still needs them to push to the application repository.
 - .NET 10 SDK and PowerShell 7 (`pwsh`).
 - A trusted HTTPS development certificate: `dotnet dev-certs https --trust`.
 - Chrome with the Claude in Chrome extension, signed in to Figma with view access to the FUSION file.
@@ -42,14 +41,14 @@ The link alone does not grant access.
 In Claude Code:
 
 ```
-/plugin marketplace add harsh-909/fusion-redesign
+/plugin marketplace add hchauhandev/redesign-claude-plugin
 /plugin install fusion-redesign@fusion-redesign-tools
 ```
 
 Or from a terminal:
 
 ```
-claude plugin marketplace add harsh-909/fusion-redesign
+claude plugin marketplace add hchauhandev/redesign-claude-plugin
 claude plugin install fusion-redesign@fusion-redesign-tools --scope user
 ```
 
